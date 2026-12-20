@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import BodyPartIcon from '../components/common/BodyPartIcon';
 import { useReports, useDeleteReport } from '../hooks/api/useReports';
+import { downloadFile } from '../services/api';
 import toast from 'react-hot-toast';
 import { FileText, Search, ExternalLink, Clock, FileCheck, Trash2, CheckCircle, Eye, Download } from 'lucide-react';
 import Pagination from '../components/common/Pagination';
@@ -113,15 +114,13 @@ const ReportsPage = () => {
                         <Eye size={18} />
                       </Link>
                       {report.pdfPath && (
-                        <a 
-                          href={report.pdfPath.startsWith('http') ? report.pdfPath : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${report.pdfPath}`} 
-                          target="_blank" 
-                          rel="noreferrer"
+                        <button 
+                          onClick={() => downloadFile(report.pdfPath).catch(() => toast.error('Failed to download PDF'))}
                           className="p-2 hover:bg-[var(--bg-elevated)] rounded-lg text-purple-400 inline-block transition-colors"
                           title="Download PDF"
                         >
                           <Download size={18} />
-                        </a>
+                        </button>
                       )}
                       <button 
                         onClick={() => {

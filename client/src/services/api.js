@@ -36,4 +36,20 @@ api.interceptors.response.use(
   }
 );
 
+// Uploaded files are served from the server root, not under /api
+export const fetchFile = async (path) => {
+  const url = api.defaults.baseURL.replace(/\/api\/?$/, '') + path;
+  const res = await api.get(url, { responseType: 'blob' });
+  return res.data;
+};
+
+export const downloadFile = async (path) => {
+  const url = URL.createObjectURL(await fetchFile(path));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = path.split('/').pop();
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
 export default api;

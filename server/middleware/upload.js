@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -14,9 +15,10 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
+    // Unique names: uploadRoutes decides who may open a file by its path
     cb(
       null,
-      `${file.fieldname}-${Date.now()}${path.extname(file.originalname)}`
+      `${file.fieldname}-${crypto.randomUUID()}${path.extname(file.originalname)}`
     );
   },
 });

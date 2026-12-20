@@ -5,6 +5,7 @@ import { usePatient } from '../hooks/api/usePatients';
 import toast from 'react-hot-toast';
 import { Calendar, Phone, Mail, MapPin, Activity, FileText, UploadCloud, User, Clock, Image, ArrowLeft, Edit } from 'lucide-react';
 import BodyPartIcon from '../components/common/BodyPartIcon';
+import AuthImage from '../components/common/AuthImage';
 
 const PatientDetailPage = () => {
   const { id } = useParams();
@@ -114,8 +115,8 @@ const PatientDetailPage = () => {
                   <div key={scan._id} className="flex items-center justify-between p-4 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl hover:border-white/20 transition-colors">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-black rounded-lg overflow-hidden flex items-center justify-center border border-[var(--border-color)]">
-                        <img 
-                          src={`${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${scan.files?.[0]?.filePath || scan.filePath}`} 
+                        <AuthImage 
+                          path={scan.files?.[0]?.filePath || scan.filePath} 
                           alt="Thumbnail" 
                           className="w-full h-full object-cover opacity-80"
                         />

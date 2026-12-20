@@ -96,6 +96,7 @@ DIFFERENTIAL DIAGNOSIS:
 /**
  * Parses the raw text from MedGemma into a structured JSON object
  */
+exports.parseMedGemmaResponse = parseMedGemmaResponse;
 function parseMedGemmaResponse(rawText) {
   const result = {
     impression: '',
@@ -118,12 +119,12 @@ function parseMedGemmaResponse(rawText) {
         const severityMatch = line.match(/\(Severity:\s*([^)]+)\)/i);
         
         const region = regionMatch ? regionMatch[1].trim() : 'General';
-        let severity = severityMatch ? severityMatch[1].trim().toLowerCase() : 'normal';
+        let severity = severityMatch ? severityMatch[1].trim().toLowerCase() : 'needs review';
         
         // Validate against Mongoose enum
         const validSeverities = ['normal', 'mild', 'moderate', 'severe', 'critical'];
         if (!validSeverities.includes(severity)) {
-          severity = 'normal'; // Default fallback if model hallucinates or copies the prompt exactly
+          severity = 'needs review'; // Never present an unclear severity as normal
         }
 
         let description = line.replace(/-\s*[^:]+:/, '').replace(/\(Severity:[^)]+\)/i, '').trim();
