@@ -21,10 +21,6 @@ app.use(cors({
   credentials: true
 }));
 
-// Serve static files from the uploads directory
-const path = require('path');
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
-
 // Mount routers
 const authRoutes = require('./routes/authRoutes');
 const clinicRoutes = require('./routes/clinicRoutes');
@@ -32,6 +28,7 @@ const patientRoutes = require('./routes/patientRoutes');
 const scanRoutes = require('./routes/scanRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 // Mount routers
 app.use('/api/auth', authRoutes);
@@ -40,6 +37,7 @@ app.use('/api/patients', patientRoutes);
 app.use('/api/scans', scanRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/uploads', uploadRoutes);
 
 // Default route
 app.get('/', (req, res) => {

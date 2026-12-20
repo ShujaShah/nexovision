@@ -1,4 +1,5 @@
 const Scan = require('../models/Scan');
+const Patient = require('../models/Patient');
 const path = require('path');
 const fs = require('fs');
 
@@ -11,13 +12,12 @@ exports.getScans = async (req, res, next) => {
     const limit = parseInt(req.query.limit, 10) || 10;
     const skip = (page - 1) * limit;
 
-    let query = {};
+    const query = {};
     if (req.user.role !== 'admin') {
       query.clinic = req.user.clinic;
     }
     if (req.query.search) {
       // Find patients matching the search term to filter scans by patient
-      const Patient = require('../models/Patient');
       const patients = await Patient.find({
         $or: [
           { firstName: { $regex: req.query.search, $options: 'i' } },
@@ -26,13 +26,11 @@ exports.getScans = async (req, res, next) => {
       });
       const patientIds = patients.map(p => p._id);
       
-      query = {
-        $or: [
-          { patient: { $in: patientIds } },
-          { bodyPart: { $regex: req.query.search, $options: 'i' } },
-          { imageType: { $regex: req.query.search, $options: 'i' } }
-        ]
-      };
+      query.$or = [
+        { patient: { $in: patientIds } },
+        { bodyPart: { $regex: req.query.search, $options: 'i' } },
+        { imageType: { $regex: req.query.search, $options: 'i' } }
+      ];
     }
 
     const scans = await Scan.find(query)
@@ -121,6 +119,11 @@ exports.uploadScan = async (req, res, next) => {
       // Remove uploaded files if validation fails
       req.files.forEach(file => fs.unlinkSync(file.path));
       return res.status(400).json({ success: false, message: 'Please provide patientId, imageType, and bodyPart' });
+    }
+
+    if (!(await Patient.exists({ _id: patientId, clinic: req.user.clinic }))) {
+      req.files.forEach(file => fs.unlinkSync(file.path));
+      return res.status(404).json({ success: false, message: 'Patient not found' });
     }
 
     const files = req.files.map(file => ({

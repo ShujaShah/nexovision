@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import BodyPartIcon from '../components/common/BodyPartIcon';
+import AuthImage from '../components/common/AuthImage';
 import { useDashboardStats } from '../hooks/api/useDashboard';
 import { AuthContext } from '../context/AuthContext';
 import { Users, Image as ImageIcon, FileText, CheckCircle, BrainCircuit, ArrowRight } from 'lucide-react';
@@ -76,8 +77,8 @@ const DashboardPage = () => {
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 rounded-lg bg-black/50 border border-[var(--border-color)] flex items-center justify-center overflow-hidden">
                       {(activity.files?.[0]?.filePath || activity.filePath) ? (
-                        <img 
-                          src={`${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${activity.files?.[0]?.filePath || activity.filePath}`} 
+                        <AuthImage 
+                          path={activity.files?.[0]?.filePath || activity.filePath} 
                           alt="Thumbnail" 
                           className="w-full h-full object-cover opacity-80"
                         />

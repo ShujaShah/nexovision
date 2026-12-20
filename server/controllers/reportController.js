@@ -9,7 +9,7 @@ exports.getReports = async (req, res, next) => {
     const limit = parseInt(req.query.limit, 10) || 10;
     const skip = (page - 1) * limit;
 
-    let query = {};
+    const query = {};
     if (req.user.role !== 'admin') {
       query.clinic = req.user.clinic;
     }
@@ -27,12 +27,10 @@ exports.getReports = async (req, res, next) => {
       const scans = await Scan.find({ bodyPart: { $regex: req.query.search, $options: 'i' } });
       const scanIds = scans.map(s => s._id);
 
-      query = {
-        $or: [
-          { patient: { $in: patientIds } },
-          { scan: { $in: scanIds } }
-        ]
-      };
+      query.$or = [
+        { patient: { $in: patientIds } },
+        { scan: { $in: scanIds } }
+      ];
     }
 
     const reports = await Report.find(query)
@@ -200,8 +198,7 @@ exports.downloadPdf = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Not authorized to download this report' });
     }
 
-    // In a real app, you might serve this directly or use res.download
-    // Since we're serving /uploads statically, we just return the URL
+    // The file itself is served by uploadRoutes, which needs the auth token
     res.status(200).json({ success: true, pdfUrl: report.pdfPath });
   } catch (error) {
     next(error);

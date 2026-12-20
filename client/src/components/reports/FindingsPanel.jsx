@@ -11,7 +11,8 @@ const FindingsPanel = ({ report }) => {
       case 'severe': return 'text-orange-500 bg-orange-500/10 border-orange-500/20';
       case 'moderate': return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
       case 'mild': return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
-      default: return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+      case 'normal': return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+      default: return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
     }
   };
 
@@ -21,7 +22,8 @@ const FindingsPanel = ({ report }) => {
       case 'severe': return <AlertTriangle size={14} />;
       case 'moderate': 
       case 'mild': return <Info size={14} />;
-      default: return <CheckCircle size={14} />;
+      case 'normal': return <CheckCircle size={14} />;
+      default: return <AlertTriangle size={14} />;
     }
   };
 
@@ -49,7 +51,7 @@ const FindingsPanel = ({ report }) => {
                 <span className="font-medium text-white">{finding.region}</span>
                 <span className={`px-2 py-0.5 rounded text-xs flex items-center gap-1 border ${getSeverityColor(finding.severity)}`}>
                   {getSeverityIcon(finding.severity)}
-                  <span className="capitalize">{finding.severity || 'Normal'}</span>
+                  <span className="capitalize">{finding.severity || 'Needs review'}</span>
                 </span>
               </div>
               <p className="text-[var(--text-secondary)]">{finding.description}</p>

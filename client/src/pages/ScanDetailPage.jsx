@@ -5,6 +5,7 @@ import { useReportsAll, useReviewReport, useFinalizeReport } from '../hooks/api/
 import ScanViewer from '../components/scans/ScanViewer';
 import BodyPartIcon from '../components/common/BodyPartIcon';
 import FindingsPanel from '../components/reports/FindingsPanel';
+import { downloadFile } from '../services/api';
 import toast from 'react-hot-toast';
 import { BrainCircuit, FileCheck, FileWarning, ArrowLeft, Loader2, Save } from 'lucide-react';
 
@@ -78,13 +79,11 @@ const ScanDetailPage = () => {
 
   if (!scan) return <div className="text-white">Scan not found</div>;
 
-  const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
-  
-  let scanUrls = [];
+  let scanPaths = [];
   if (scan.files && scan.files.length > 0) {
-    scanUrls = scan.files.map(f => f.filePath.startsWith('http') ? f.filePath : `${baseUrl}${f.filePath}`);
+    scanPaths = scan.files.map(f => f.filePath);
   } else if (scan.filePath) {
-    scanUrls = [scan.filePath.startsWith('http') ? scan.filePath : `${baseUrl}${scan.filePath}`];
+    scanPaths = [scan.filePath];
   }
 
   const isAnalyzing = scan?.status === 'analyzing';
@@ -134,14 +133,13 @@ const ScanDetailPage = () => {
                 <FileCheck size={16} /> Finalize Report
               </button>
             ) : (
-              <a 
-                href={report.pdfPath ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${report.pdfPath}` : '#'} 
-                target="_blank" 
-                rel="noreferrer"
+              <button 
+                onClick={() => downloadFile(report.pdfPath).catch(() => toast.error('Failed to download PDF'))}
+                disabled={!report.pdfPath}
                 className="btn-primary flex items-center gap-2 text-sm bg-purple-600 hover:bg-purple-700 shadow-purple-900/20"
               >
                 <FileCheck size={16} /> Download PDF Report
-              </a>
+              </button>
             )}
           </div>
         )}
@@ -152,7 +150,7 @@ const ScanDetailPage = () => {
         
         {/* Left Side - Viewer (60%) */}
         <div className="w-3/5 flex flex-col h-full">
-          <ScanViewer scanUrls={scanUrls} type={scan.imageType} />
+          <ScanViewer scanPaths={scanPaths} type={scan.imageType} />
         </div>
 
         {/* Right Side - Analysis Panel (40%) */}

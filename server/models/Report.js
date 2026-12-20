@@ -33,7 +33,7 @@ const reportSchema = new mongoose.Schema(
           description: String,
           severity: {
             type: String,
-            enum: ['normal', 'mild', 'moderate', 'severe', 'critical'],
+            enum: ['normal', 'mild', 'moderate', 'severe', 'critical', 'needs review'],
           },
         },
       ],
